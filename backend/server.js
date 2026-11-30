@@ -35,7 +35,7 @@ const startServer = async () => {
       }
     }
 
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0', () => {
       console.log(`StudyShare backend running on http://localhost:${PORT}`);
     });
   } catch (error) {

@@ -45,25 +45,37 @@ if (process.env.NODE_ENV !== 'test') {
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-app.get('/api/health', (_req, res) => {
+const handleHealthCheck = (_req, res) => {
   res.json({
     status: 'ok',
     service: 'StudyShare API',
     departments: DEPARTMENTS,
     semesters: SEMESTERS,
   });
-});
+};
 
+app.get('/api/health', handleHealthCheck);
+app.get('/health', handleHealthCheck);
+
+// Primary API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/notes', noteRoutes);
 app.use('/api/bookmarks', bookmarkRoutes);
 app.use('/api/admin', adminRoutes);
 
+// Fallback aliases in case client requests without /api prefix
+app.use('/auth', authRoutes);
+app.use('/notes', noteRoutes);
+app.use('/bookmarks', bookmarkRoutes);
+app.use('/admin', adminRoutes);
+
 // Serve static uploads safely if requested directly
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/api/uploads', express.static(path.join(__dirname, 'uploads')));
 
-app.use('/api/*', (_req, res) => {
-  res.status(404).json({ message: 'API endpoint not found.' });
+// Catch-all 404 handler that always returns JSON
+app.use((req, res) => {
+  res.status(404).json({ message: `API endpoint '${req.method} ${req.originalUrl}' not found.` });
 });
 
 app.use(errorHandler);

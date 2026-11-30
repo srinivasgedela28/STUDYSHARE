@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, FileText, UploadCloud, X } from 'lucide-react';
 import DashboardLayout from '../components/layout/DashboardLayout';
@@ -27,6 +27,13 @@ const UploadNotesPage = () => {
   const [progress, setProgress] = useState(0);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (user) {
+      if (user.department) setDepartment(user.department);
+      if (user.semester) setSemester(user.semester);
+    }
+  }, [user]);
 
   const validateAndSetFile = (selectedFile) => {
     setError('');
@@ -93,7 +100,6 @@ const UploadNotesPage = () => {
       setUploading(true);
       setProgress(0);
       const { data } = await api.post('/notes', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
         onUploadProgress: (event) => {
           if (event.total) {
             setProgress(Math.round((event.loaded * 100) / event.total));

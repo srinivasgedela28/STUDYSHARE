@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Bookmark,
@@ -23,6 +23,14 @@ const NoteCard = ({ note, onBookmarkChange, onDownloadSuccess }) => {
   const [downloads, setDownloads] = useState(note.downloads || 0);
   const [downloading, setDownloading] = useState(false);
   const [bookmarking, setBookmarking] = useState(false);
+
+  useEffect(() => {
+    setBookmarked(Boolean(note.isBookmarked));
+  }, [note.isBookmarked]);
+
+  useEffect(() => {
+    setDownloads(note.downloads || 0);
+  }, [note.downloads]);
 
   const handleBookmark = async () => {
     if (!isAuthenticated) {

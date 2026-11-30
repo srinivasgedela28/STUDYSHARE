@@ -14,27 +14,32 @@ const register = async (req, res, next) => {
   try {
     const { name, email, password, department, semester } = req.body;
 
-    if (!name || !email || !password || !department || !semester) {
-      return res.status(400).json({ message: 'All registration fields are required.' });
+    if (!name || String(name).trim().length < 2) {
+      return res.status(400).json({ message: 'Full name is required and must be at least 2 characters.' });
     }
 
-    if (String(password).length < 6) {
+    const emailRegex = /^\S+@\S+\.\S+$/;
+    if (!email || !emailRegex.test(String(email).trim())) {
+      return res.status(400).json({ message: 'A valid email address is required.' });
+    }
+
+    if (!password || String(password).length < 6) {
       return res.status(400).json({ message: 'Password must be at least 6 characters long.' });
     }
 
-    if (!DEPARTMENTS.includes(department)) {
-      return res.status(400).json({ message: 'Please select a valid department.' });
+    if (!department || !DEPARTMENTS.includes(department)) {
+      return res.status(400).json({ message: 'Please select a valid department from the available options.' });
     }
 
     const parsedSemester = Number(semester);
-    if (!SEMESTERS.includes(parsedSemester)) {
+    if (!semester || Number.isNaN(parsedSemester) || !SEMESTERS.includes(parsedSemester)) {
       return res.status(400).json({ message: 'Semester must be between 1 and 8.' });
     }
 
     const normalizedEmail = String(email).trim().toLowerCase();
     const existing = await User.findOne({ email: normalizedEmail });
     if (existing) {
-      return res.status(409).json({ message: 'An account with this email already exists.' });
+      return res.status(409).json({ message: 'An account with this email already exists. Please sign in instead.' });
     }
 
     const user = await User.create({

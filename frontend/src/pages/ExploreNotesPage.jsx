@@ -59,6 +59,19 @@ const ExploreNotesPage = () => {
   }, [fetchSubjects]);
 
   useEffect(() => {
+    const qSearch = searchParams.get('search') || '';
+    const qDept = searchParams.get('department') || 'all';
+    const qSem = searchParams.get('semester') || 'all';
+    const qSubj = searchParams.get('subject') || 'all';
+    const qSort = searchParams.get('sort') || 'newest';
+    setSearch(qSearch);
+    setDepartment(qDept);
+    setSemester(qSem);
+    setSubject(qSubj);
+    setSort(qSort);
+  }, [searchParams]);
+
+  useEffect(() => {
     const timer = setTimeout(() => {
       fetchNotes();
     }, 200);

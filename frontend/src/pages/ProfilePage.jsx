@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Mail, Save, Shield, User } from 'lucide-react';
 import DashboardLayout from '../components/layout/DashboardLayout';
@@ -18,6 +18,14 @@ const ProfilePage = () => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setName(user.name || '');
+      setDepartment(user.department || DEPARTMENTS[0]);
+      setSemester(user.semester || 1);
+    }
+  }, [user]);
 
   const handleSave = async (e) => {
     e.preventDefault();

@@ -1,9 +1,29 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const resolveApiBaseUrl = (rawUrl) => {
+  if (!rawUrl || typeof rawUrl !== 'string') {
+    return '/api';
+  }
+  const trimmed = rawUrl.trim();
+  if (!trimmed) {
+    return '/api';
+  }
+  const clean = trimmed.replace(/\/+$/, '');
+  // If the URL does not end with /api (e.g. http://localhost:5000), append /api
+  if (!clean.endsWith('/api')) {
+    return `${clean}/api`;
+  }
+  return clean;
+};
+
+const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_URL);
 
 const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 15000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
 });
 
 api.interceptors.request.use((config) => {
@@ -25,7 +45,25 @@ api.interceptors.response.use(
 );
 
 export const getApiErrorMessage = (error, fallback = 'Something went wrong. Please try again.') => {
-  return error?.response?.data?.message || error?.message || fallback;
+  if (error?.response?.data?.message) {
+    return error.response.data.message;
+  }
+  if (typeof error?.response?.data === 'string' && error.response.data.trim()) {
+    return error.response.data.trim();
+  }
+  if (error?.response?.status === 404) {
+    return 'The requested service endpoint was not found (404). Please ensure the backend server is running.';
+  }
+  if (error?.response?.status === 500) {
+    return 'Internal server error (500). Please check backend server logs.';
+  }
+  if (error?.code === 'ERR_NETWORK' || error?.message?.includes('Network Error')) {
+    return 'Cannot connect to StudyShare backend. Please ensure the backend server is running on port 5000.';
+  }
+  if (error?.code === 'ECONNABORTED' || error?.message?.includes('timeout')) {
+    return 'Request timed out. Please check your internet connection or server status.';
+  }
+  return error?.message || fallback;
 };
 
 export const getNoteFileUrl = (noteId, mode = 'preview') => {

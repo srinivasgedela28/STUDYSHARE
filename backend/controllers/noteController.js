@@ -70,8 +70,9 @@ const removeStoredFile = async (note) => {
       await cloudinary.uploader.destroy(note.cloudinaryPublicId, { resource_type: 'raw' });
     } else if (note.storageType === 'local' && note.fileUrl) {
       const relative = note.fileUrl.replace(/^\/+/, '');
-      const fullPath = path.join(__dirname, '..', relative);
-      if (fullPath.startsWith(UPLOADS_DIR) && fs.existsSync(fullPath)) {
+      const fullPath = path.resolve(__dirname, '..', relative);
+      const resolvedUploads = path.resolve(UPLOADS_DIR);
+      if (fullPath.startsWith(resolvedUploads) && fs.existsSync(fullPath)) {
         fs.unlinkSync(fullPath);
       }
     }
@@ -430,9 +431,10 @@ const serveNoteFile = async (req, res, next) => {
     }
 
     const relative = note.fileUrl.replace(/^\/+/, '');
-    const filePath = path.join(__dirname, '..', relative);
+    const filePath = path.resolve(__dirname, '..', relative);
+    const resolvedUploads = path.resolve(UPLOADS_DIR);
 
-    if (!filePath.startsWith(UPLOADS_DIR) || !fs.existsSync(filePath)) {
+    if (!filePath.startsWith(resolvedUploads) || !fs.existsSync(filePath)) {
       return res.status(404).json({ message: 'PDF file not found on server storage.' });
     }
 
