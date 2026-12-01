@@ -20,7 +20,7 @@ const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_URL);
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: 60000,
 });
 
 api.interceptors.request.use((config) => {
@@ -62,7 +62,7 @@ export const getApiErrorMessage = (error, fallback = 'Something went wrong. Plea
     return 'Internal server error (500). Please check backend server logs.';
   }
   if (error?.code === 'ERR_NETWORK' || error?.message?.includes('Network Error')) {
-    return 'Cannot connect to StudyShare backend. Please ensure the backend server is running on port 5000.';
+    return 'Cannot connect to the StudyShare backend server. Please verify the backend is running and accessible.';
   }
   if (error?.code === 'ECONNABORTED' || error?.message?.includes('timeout')) {
     return 'Request timed out. Please check your internet connection or server status.';

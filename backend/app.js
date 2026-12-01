@@ -1,4 +1,5 @@
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -73,10 +74,23 @@ app.use('/admin', adminRoutes);
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Catch-all 404 handler that always returns JSON
-app.use((req, res) => {
+// Catch-all 404 handler for API routes
+app.use('/api/*', (req, res) => {
   res.status(404).json({ message: `API endpoint '${req.method} ${req.originalUrl}' not found.` });
 });
+
+// Serve built frontend in single-service production deployments if present
+const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');
+if (process.env.NODE_ENV === 'production' && fs.existsSync(path.join(frontendDist, 'index.html'))) {
+  app.use(express.static(frontendDist));
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(frontendDist, 'index.html'));
+  });
+} else {
+  app.use((req, res) => {
+    res.status(404).json({ message: `API endpoint '${req.method} ${req.originalUrl}' not found.` });
+  });
+}
 
 app.use(errorHandler);
 
