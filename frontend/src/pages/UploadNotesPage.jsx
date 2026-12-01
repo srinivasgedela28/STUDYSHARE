@@ -48,6 +48,13 @@ const UploadNotesPage = () => {
       return;
     }
 
+    if (selectedFile.size === 0) {
+      const msg = 'The selected PDF file is empty.';
+      setError(msg);
+      showToast(msg, 'error');
+      return;
+    }
+
     if (selectedFile.size > MAX_SIZE_BYTES) {
       const msg = `PDF file size cannot exceed ${MAX_SIZE_MB} MB.`;
       setError(msg);

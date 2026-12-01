@@ -141,6 +141,28 @@ const run = async () => {
     assert.strictEqual(goodUpload.status, 201);
     const uploadedNoteId = goodUpload.data.note._id;
 
+    // Also verify PDF with BOM + application/octet-stream MIME type succeeds and cleans up
+    const bomPdf = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), validPdf]);
+    const bomForm = new FormData();
+    bomForm.append('title', 'Compiler Design BOM Copy');
+    bomForm.append('subject', 'Compiler Design');
+    bomForm.append('department', 'Computer Science');
+    bomForm.append('semester', '6');
+    bomForm.append('description', 'Valid PDF exported with UTF-8 BOM and octet-stream MIME.');
+    bomForm.append('file', new Blob([bomPdf], { type: 'application/octet-stream' }), 'bom.pdf');
+
+    const bomUpload = await requestJson(`${baseUrl}/notes`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${studentToken}` },
+      body: bomForm,
+    });
+    assert.strictEqual(bomUpload.status, 201);
+    const delBom = await requestJson(`${baseUrl}/notes/${bomUpload.data.note._id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${studentToken}` },
+    });
+    assert.strictEqual(delBom.status, 200);
+
     console.log('5. Testing Explore search, filters, sorting, preview & download...');
     const exploreSearch = await requestJson(
       `${baseUrl}/notes?search=Compiler&department=Computer+Science&semester=6&sort=newest`
